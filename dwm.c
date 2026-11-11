@@ -283,6 +283,7 @@ static Monitor *mons, *selmon;
 static Window root, wmcheckwin;
 
 #include "remfils.c"
+#include "calendar.c"
 
 /* configuration, allows nested code to access above variables */
 #include "config.h"

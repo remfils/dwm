@@ -97,7 +97,7 @@ void remfils_open_window()
   unsigned long black = scheme[SchemeSel][ColBg].pixel;
   unsigned long white = WhitePixel(dpy, screen);
 
-  remfils_dialog_win = XCreateSimpleWindow(dpy, root, (sw - remfils_w) / 2 , (sh - remfils_h) / 2, remfils_w, remfils_h, 5, white, black);
+  remfils_dialog_win = XCreateSimpleWindow(dpy, root, (selmon->mx + selmon->mw - remfils_w) / 2 , (selmon->my + selmon->mh - remfils_h) / 2, remfils_w, remfils_h, 5, white, black);
 
 
   Atom wmModalState = XInternAtom(dpy, "_NET_WM_STATE_MODAL", 0);
