@@ -114,6 +114,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_Tab,    view,           {0} },
 	{ MODKEY,                       XK_q,      killclient,     {0} },
+	{ MODKEY,                       XK_p,      toggletouchpad, {0} },
 	//{ MODKEY,                       XK_c,      remfils_open_window,     {0} },
 	{ MODKEY,                       XK_c,      calendar,         {0} },
 	{ MODKEY,                       XK_u,      setlayout,      {.v = &layouts[0]} },

@@ -39,6 +39,7 @@
 #ifdef XINERAMA
 #include <X11/extensions/Xinerama.h>
 #endif /* XINERAMA */
+#include <X11/extensions/XInput2.h>
 #include <X11/Xft/Xft.h>
 
 #include "drw.h"
@@ -217,6 +218,7 @@ static void tile(Monitor *m);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
 static void toggletag(const Arg *arg);
+static void toggletouchpad(const Arg *arg);
 static void toggleview(const Arg *arg);
 static void unfocus(Client *c, int setfocus);
 static void unmanage(Client *c, int destroyed);
@@ -444,7 +446,7 @@ attachstack(Client *c)
 void
 buttonpress(XEvent *e)
 {
-	unsigned int i, x, click;
+	unsigned int i, x, click, occ = 0;
 	Arg arg = {0};
 	Client *c;
 	Monitor *m;
@@ -458,9 +460,11 @@ buttonpress(XEvent *e)
 		focus(NULL);
 	}
 	if (ev->window == selmon->barwin) {
+		for (c = m->clients; c; c = c->next)
+			occ |= c->tags;
 		i = x = 0;
 		do
-			x += TEXTW(tags[i]);
+			x += TEXTW(occ & 1 << i ? tagsWithApps[i] : tags[i]);
 		while (ev->x >= x && ++i < LENGTH(tags));
 		if (i < LENGTH(tags)) {
 			click = ClkTagBar;
@@ -1880,6 +1884,29 @@ togglefloating(const Arg *arg)
 		resize(selmon->sel, selmon->sel->x, selmon->sel->y,
 			selmon->sel->w, selmon->sel->h, 0);
 	arrange(selmon);
+}
+
+void
+toggletouchpad(const Arg *arg)
+{
+	int ndevices, i, enabled;
+	XIDeviceInfo *info, *dev;
+	Atom prop;
+
+	info = XIQueryDevice(dpy, XIAllDevices, &ndevices);
+	if (!info)
+		return;
+
+	prop = XInternAtom(dpy, "Device Enabled", False);
+	for (i = 0; i < ndevices; i++) {
+		dev = &info[i];
+		if (!dev->name || !strstr(dev->name, "Touchpad"))
+			continue;
+		enabled = !dev->enabled;
+		XIChangeProperty(dpy, dev->deviceid, prop, XA_INTEGER, 8,
+			PropModeReplace, (unsigned char *)&enabled, 1);
+	}
+	XIFreeDeviceInfo(info);
 }
 
 void
